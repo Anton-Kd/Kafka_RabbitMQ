@@ -53,7 +53,7 @@ public class CreditService {
         creditRepository.findById(event.getId()).ifPresent(credit -> {
             credit.setStatus(event.getDecision() ?
                     CreditStatus.APPROVED : CreditStatus.REJECTED);
-            creditRepository.save(credit);
+            creditRepository.saveAndFlush(credit);
         });
     }
 }
