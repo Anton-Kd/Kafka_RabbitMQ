@@ -32,7 +32,7 @@ Content-Type: application/json
 }
 
 ### Запрос на получение статуса заявки 2
-GET http://localhost:8081/api/1/status
+GET http://localhost:8081/api/2/status
 Content-Type: application/json
 
 {
