@@ -7,6 +7,7 @@ import lombok.Setter;
 import ru.netology.loan_application.model.CreditStatus;
 
 import java.math.BigDecimal;
+
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter

@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -17,7 +18,6 @@ public class CreditRequest {
     private BigDecimal userIncome; // доход пользователя
     private BigDecimal creditLoan; // текущая кредитная нагрузка
     private Integer rating; // текущий кредитный рейтинг
-
 
 
 }

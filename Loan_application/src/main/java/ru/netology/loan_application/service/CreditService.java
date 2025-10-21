@@ -3,6 +3,7 @@ package ru.netology.loan_application.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
@@ -20,8 +21,9 @@ public class CreditService {
 
     private final CreditRepository creditRepository;
     private final KafkaTemplate<String, CreditEvent> kafkaTemplate;
-    private static String CREDIT_APPLICATION_TOPIC = "credits";
 
+    @Value("${spring.kafka.template.default-topic}")
+    private String kafkaTopicName;
 
     public Long CreateCredit(CreditRequest request) {
         Credit credit = new Credit();
@@ -36,7 +38,7 @@ public class CreditService {
                 credit.getCreditLoan(),
                 credit.getRating()
         );
-        kafkaTemplate.send(CREDIT_APPLICATION_TOPIC, event);
+        kafkaTemplate.send(kafkaTopicName, event);
         return credit.getId();
     }
 
@@ -46,10 +48,10 @@ public class CreditService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    @RabbitListener(queues = "credit-decisions")
+    @RabbitListener(queues = "${spring.rabbitmq.queue.name}")
     public void handlerCreditDecision(CreditDecisionEvent event) {
-        creditRepository.findById(event.getApplicationId()).ifPresent(credit -> {
-            credit.setStatus(event.isApproved() ?
+        creditRepository.findById(event.getId()).ifPresent(credit -> {
+            credit.setStatus(event.getDecision() ?
                     CreditStatus.APPROVED : CreditStatus.REJECTED);
             creditRepository.save(credit);
         });

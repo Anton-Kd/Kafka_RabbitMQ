@@ -17,21 +17,18 @@ import java.util.Map;
 @Configuration
 public class KafkaProducerConfig {
 
-    @Value(value = "${spring.kafka.bootstrap-servers}")
+    @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapAddress;
+
+    @Value("${spring.kafka.template.default-topic}")
+    private String kafkaTopicName;
 
     @Bean
     public ProducerFactory<String, CreditEvent> producerFactory() {
         Map<String, Object> config = new HashMap<>();
-        config.put(
-                ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
-                bootstrapAddress);
-        config.put(
-                ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,
-                StringSerializer.class);
-        config.put(
-                ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
-                JsonSerializer.class);
+        config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapAddress);
+        config.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
+        config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
         return new DefaultKafkaProducerFactory<>(config);
     }
 
@@ -39,4 +36,9 @@ public class KafkaProducerConfig {
     public KafkaTemplate<String, CreditEvent> kafkaTemplate() {
         return new KafkaTemplate<>(producerFactory());
     }
+
+//    @Bean
+//    public NewTopic topic1() {
+//        return TopicBuilder.name(kafkaTopicName).build();
+//    }
 }

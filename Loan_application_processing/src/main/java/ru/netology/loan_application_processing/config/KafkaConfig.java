@@ -17,28 +17,24 @@ import java.util.Map;
 @Configuration
 public class KafkaConfig {
 
-    @Value(value = "${spring.kafka.bootstrap-servers}")
+    @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapAddress;
+
+    @Value("${spring.kafka.template.default-topic}")
+    private String kafkaTopicName;
+
+    @Value("${spring.kafka.consumer.group-id}")
+    private String kafkaGroupId;
 
     @Bean
     public ConsumerFactory<String, CreditEvent> consumerFactory() {
         Map<String, Object> config = new HashMap<>();
 
-        config.put(
-                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
-                bootstrapAddress);
-        config.put(
-                ConsumerConfig.GROUP_ID_CONFIG,
-                "Loan-application-processing");
-        config.put(
-                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest"
-        );
-        config.put(
-                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
-                StringDeserializer.class);
-        config.put(
-                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
-                JsonDeserializer.class);
+        config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapAddress);
+        config.put(ConsumerConfig.GROUP_ID_CONFIG, kafkaGroupId);
+        config.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
         config.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
         config.put(JsonDeserializer.VALUE_DEFAULT_TYPE, "ru.netology.loan_application.event.CreditEvent");
         return new DefaultKafkaConsumerFactory<>(config);
@@ -47,11 +43,15 @@ public class KafkaConfig {
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, CreditEvent>
     kafkaListenerContainerFactory() {
-
         ConcurrentKafkaListenerContainerFactory<String, CreditEvent> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory());
         return factory;
     }
+
+//    @Bean
+//    public NewTopic topic1() {
+//        return TopicBuilder.name(kafkaTopicName).build();
+//    }
 }
 
